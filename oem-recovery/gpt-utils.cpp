@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2013,2016, The Linux Foundation. All rights reserved.
+ * Copyright (c) 2020 Fairphone B.V.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are
@@ -38,7 +39,11 @@
 #include <errno.h>
 #include <sys/stat.h>
 #include <sys/ioctl.h>
-#ifndef _GENERIC_KERNEL_HEADERS
+// Fairphone:
+//   scsi/ufs headers are not available in the FP2 kernel. Use macros to disable
+//   related features while keeping the code close to upstream.
+#define _FP_MISSING_KERNEL_FEATURES
+#if !defined(_GENERIC_KERNEL_HEADERS) && !defined(_FP_MISSING_KERNEL_FEATURES)
 #include <scsi/ufs/ioctl.h>
 #include <scsi/ufs/ufs.h>
 #endif
@@ -616,7 +621,7 @@ error:
 
 int set_boot_lun(char *sg_dev, uint8_t boot_lun_id)
 {
-#ifndef _GENERIC_KERNEL_HEADERS
+#if !defined(_GENERIC_KERNEL_HEADERS) && !defined(_FP_MISSING_KERNEL_FEATURES)
         int fd = -1;
         int rc;
         struct ufs_ioctl_query_data *data = NULL;
